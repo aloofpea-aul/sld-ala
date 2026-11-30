@@ -5878,6 +5878,12 @@ function doSearch(q){
     return;
   }
 
+  // เลขล้วน ๆ น่าจะเป็นเลขมิเตอร์ เลข CA หรือหมายเลขผู้ใช้ไฟ — ค้นในไฟล์มิเตอร์แรงต่ำด้วย
+  // ถ้ายังไม่ได้โหลดไฟล์ ไม่หยุดรอ แสดงผลอุปกรณ์ไปก่อน แล้วค่อยเติมมิเตอร์เมื่อโหลดเสร็จ
+  const lvHits = searchLvMeters(rawQ);
+  if(lvHits === 'loading')
+    loadLvData().then(()=>{ if(document.getElementById('searchInput').value.trim() === rawQ) doSearch(rawQ); });
+
   let results = [];
   DATA.feeders.forEach(f => {
     f.devices.forEach(d => {
@@ -5889,10 +5895,13 @@ function doSearch(q){
   });
   results.sort((a,b)=> a.id.localeCompare(b.id, undefined, {numeric:true, sensitivity:'base'}));
   results = results.slice(0, 40);
-  if(!results.length){
+  const lvWait = (lvHits === 'loading')
+    ? `<div style="color:#777;font-size:.76rem;padding:6px 12px;border:0;cursor:default;">⏳ กำลังโหลดข้อมูลมิเตอร์แรงต่ำ — ถ้าเป็นเลขมิเตอร์จะขึ้นเองอีกครู่</div>`
+    : '';
+  if(!results.length && !(lvHits && lvHits.length) && !lvWait){
     list.innerHTML = '<div style="color:#999;">ไม่พบผลลัพธ์</div>';
   } else {
-    list.innerHTML = results.map(r =>
+    list.innerHTML = lvWait + lvMeterRowsHtml(lvHits) + results.map(r =>
       `<div data-fid="${r.fid}" data-id="${r.id}">
         <span class="fid" style="color:${r.color}">${r.fid}</span>${r.id} — ${escapeHtml(r.desc)} ${r.rating? '('+r.rating+')':''}
       </div>`).join('');
@@ -5903,8 +5912,63 @@ function doSearch(q){
         setTimeout(()=>{ openDeviceModal(foundId); }, 700);
       });
     });
+    bindLvMeterRows(list);
   }
   list.style.display = 'block';
+}
+
+/* ===== ค้นมิเตอร์แรงต่ำด้วยเลขมิเตอร์ เลข CA หรือหมายเลขผู้ใช้ไฟ =====
+   ข้อมูลอยู่ในไฟล์แยกสามหมื่นกว่าเครื่อง โหลดครั้งแรกที่พิมพ์เลขยาวพอ แล้วเก็บไว้ใช้ต่อ
+   คืน null = ไม่ใช่คำค้นแบบตัวเลข · 'loading' = กำลังโหลด · อาเรย์ = ผลที่เจอ        */
+const LV_SEARCH_MIN_DIGITS = 6, LV_SEARCH_MAX_HITS = 20;
+function searchLvMeters(raw){
+  const s = String(raw || '').trim();
+  // ต้องเป็นตัวเลขล้วน รหัสอุปกรณ์อย่าง ALA01WF-117 หรือ 49-009835 ให้ตกไปค้นแบบเดิม
+  if(!/^[\d\s]+$/.test(s)) return null;
+  const digits = s.replace(/\D/g, '');
+  if(digits.length < LV_SEARCH_MIN_DIGITS) return null;
+  if(!LV_DATA) return 'loading';
+  const hits = [];
+  for(const m of LV_DATA.meters){
+    const meter = String(m[7] || '');
+    const ca = LV_DATA.caPrefix + String(m[6]).padStart(8, '0');
+    const acct = String(m[8] || '');
+    let how = '';
+    if(meter === digits) how = 'เลขมิเตอร์';
+    else if(ca === digits || String(m[6]) === digits) how = 'เลข CA';
+    else if(acct === digits) how = 'หมายเลขผู้ใช้ไฟ';
+    else if(meter.includes(digits)) how = 'เลขมิเตอร์';
+    else if(ca.includes(digits)) how = 'เลข CA';
+    else continue;
+    hits.push({ m, ca, meter, acct, how, exact: (meter === digits || ca === digits || acct === digits) });
+    if(hits.length >= LV_SEARCH_MAX_HITS * 3) break;
+  }
+  hits.sort((a, b) => (b.exact - a.exact));
+  return hits.slice(0, LV_SEARCH_MAX_HITS);
+}
+function lvMeterRowsHtml(hits){
+  if(!hits || hits === 'loading' || !hits.length) return '';
+  const head = `<div style="color:#777;font-size:.74rem;padding:6px 12px 2px;border:0;cursor:default;">
+    มิเตอร์แรงต่ำ ${hits.length}${hits.length >= LV_SEARCH_MAX_HITS ? '+' : ''} เครื่อง</div>`;
+  return head + hits.map(h => {
+    const office = LV_DATA.office[h.m[3]] === 'ALA' ? 'อ่าวลึก' : 'ปลายพระยา';
+    return `<div data-lvlat="${h.m[0]}" data-lvlon="${h.m[1]}" data-lvm="${escapeHtml(h.meter)}"
+        style="background:#eef7f5;border-bottom:1px solid #d7e9e5;">
+      <span class="fid" style="color:#0b6f62">🔌 ${escapeHtml(LV_DATA.feeder[h.m[2]] || '')}</span>${escapeHtml(h.meter)}
+      <span style="color:#777;"> — CA ${escapeHtml(h.ca)} · ${office} · เส้นทาง ${escapeHtml(LV_DATA.route[h.m[4]] || '-')}
+        · ผู้ใช้ไฟ ${escapeHtml(h.acct)}</span>
+      <div style="color:#0b6f62;font-size:.74rem;margin-top:1px;">ตรงกับ${escapeHtml(h.how)} · แตะเพื่อไปที่มิเตอร์และไล่สายขึ้นต้นทาง</div>
+    </div>`;
+  }).join('');
+}
+function bindLvMeterRows(list){
+  list.querySelectorAll('div[data-lvlat]').forEach(row => {
+    row.addEventListener('click', ()=>{
+      const lat = Number(row.getAttribute('data-lvlat')), lon = Number(row.getAttribute('data-lvlon'));
+      if(!isFinite(lat) || !isFinite(lon)) return;
+      focusCoord({ lat, lon, how: 'มิเตอร์ ' + row.getAttribute('data-lvm') });
+    });
+  });
 }
 
 /* ===== อ่านพิกัดจากข้อความที่พิมพ์หรือวางในช่องค้นหา =====
@@ -6459,7 +6523,22 @@ function runSearch(){
   }
   if(c){ focusCoord(c); return; }
   const hit = findBestDevice(q);
-  if(!hit){ showToast('ไม่พบ "' + q.trim() + '" ในผัง', 'warn'); return; }
+  if(!hit){
+    // ไม่ใช่อุปกรณ์ — ถ้าเป็นเลขยาว ลองหาเป็นมิเตอร์แรงต่ำก่อนจะบอกว่าไม่พบ
+    const lv = searchLvMeters(q);
+    if(lv === 'loading'){
+      showToast('กำลังโหลดข้อมูลมิเตอร์แรงต่ำ ...');
+      loadLvData().then(()=>{ if(document.getElementById('searchInput').value === q) runSearch(); });
+      return;
+    }
+    if(lv && lv.length){
+      const h = lv[0];
+      showToast('มิเตอร์ ' + h.meter + ' · CA ' + h.ca + (lv.length > 1 ? ` (เจอ ${lv.length} เครื่อง)` : ''));
+      focusCoord({ lat: h.m[0], lon: h.m[1], how: 'มิเตอร์ ' + h.meter });
+      return;
+    }
+    showToast('ไม่พบ "' + q.trim() + '" ในผัง', 'warn'); return;
+  }
   closeChainSheet();   // ค้นด้วยรหัสอุปกรณ์ ไม่ต้องคาแผงไล่สายของพิกัดเดิมไว้
   focusDevice(hit.f.id, hit.d.id);
 }
