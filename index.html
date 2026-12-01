@@ -287,6 +287,23 @@
   .root-label{font-size:11px;font-weight:700;}
 
   #zoomCtrls{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px;z-index:5;}
+  /* ===== ชั้นความหนาแน่นการใช้ไฟ — วาดบนผืนผ้าใบทับแผนที่ ไม่รับการคลิก ===== */
+  #densCanvas{position:absolute;inset:0;z-index:4;pointer-events:none;display:none;}
+  #densCanvas.on{display:block;}
+  #densLegend{position:absolute;right:14px;bottom:14px;z-index:6;display:none;
+    background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:10px;
+    padding:7px 10px 8px;box-shadow:0 2px 10px rgba(0,0,0,.25);max-width:210px;}
+  #densLegend.on{display:block;}
+  #densLegend b{display:block;font-size:.72rem;color:var(--pea-purple);margin-bottom:4px;}
+  #densLegend .dl-ramp{height:9px;border-radius:5px;
+    background:linear-gradient(90deg,#2b3a55,#2e6e78,#e0a030,#e53935);}
+  #densLegend .dl-ends{display:flex;justify-content:space-between;font-size:.64rem;color:var(--muted);margin-top:2px;}
+  #densLegend .dl-circles{margin-top:5px;padding-top:5px;border-top:1px solid #f0ece2;display:none;}
+  #densLegend.show-circles .dl-circles{display:block;}
+  #densLegend .dl-circles span{display:block;font-size:.66rem;color:#3f3a33;line-height:1.75;}
+  #densLegend .dl-circles i{display:inline-block;width:9px;height:9px;border-radius:50%;
+    border:1.4px solid;margin-right:5px;vertical-align:-1px;}
+  @media (max-width:900px){ #densLegend{right:10px;bottom:auto;top:58px;max-width:170px;padding:6px 8px;} }
   #mapControlPanel{position:absolute;left:14px;top:14px;z-index:1000;}
   /* ปุ่มแสดง/ซ่อนหม้อแปลง บนผังและแผนที่ — ค่าเดียวกับเมนู "แสดงหม้อแปลง/มิเตอร์" และป้ายจำนวนในแผงรายการ */
   #leafPill{position:absolute;top:12px;left:56px;z-index:30;display:flex;align-items:center;gap:2px;background:#fff;
@@ -880,6 +897,18 @@
   <main>
     <div id="diagramWrap">
       <div id="mapDiv"></div>
+      <canvas id="densCanvas"></canvas>
+      <div id="densLegend">
+        <b></b>
+        <div class="dl-ramp"></div>
+        <div class="dl-ends"><span>เบาบาง</span><span>หนาแน่น</span></div>
+        <div class="dl-circles">
+          <span><i style="background:rgba(198,40,40,.4);border-color:#c62828"></i>เกินพิกัด ≥100%</span>
+          <span><i style="background:rgba(224,160,48,.4);border-color:#e0a030"></i>ใกล้เกิน 80–99%</span>
+          <span><i style="background:rgba(46,158,143,.4);border-color:#2e9e8f"></i>ปกติ &lt;80%</span>
+          <span><i style="background:transparent;border-color:#9a948a"></i>ยังไม่มีผลวัด</span>
+        </div>
+      </div>
       <div id="mapControlPanel" style="display:none;">
         <button id="mapControlToggleBtn" title="ตัวเลือกแผนที่">⚙</button>
         <div id="mapControlBody">
@@ -895,6 +924,16 @@
               <label><input type="checkbox" class="poleKindChk" value="4"> <span style="display:inline-block;width:9px;height:9px;background:#9e9e9e;border:1px solid #fff;outline:1px solid #999;vertical-align:-1px;"></span> ไม่ทราบระดับแรงดัน</label>
             </div>
             <div id="poleStatus" style="font-size:.72rem;color:var(--muted);line-height:1.5;margin-top:3px;"></div>
+          </div>
+          <div class="mcp-section">
+            <label><input type="checkbox" id="densToggle"> 🔥 ความหนาแน่นการใช้ไฟ</label>
+            <div id="densOpts" style="margin-left:18px;">
+              <label><input type="radio" name="densBasis" class="densBasis" value="load" checked> คิดจาก <b>ผลวัดโหลดจริง</b> (OPSA)</label>
+              <label><input type="radio" name="densBasis" class="densBasis" value="kva"> คิดจาก <b>พิกัด kVA ที่ติดตั้ง</b> (ครบทุกเครื่อง)</label>
+              <label><input type="checkbox" id="densCircles" checked> ⭕ แสดงวงกลมรายเครื่องทับด้วย</label>
+              <label><input type="checkbox" id="densGrid"> ▦ แสดงเป็นตารางพื้นที่ 1 กม. แทนแผนที่ความร้อน</label>
+            </div>
+            <div id="densStatus" style="font-size:.72rem;color:var(--muted);line-height:1.5;margin-top:3px;"></div>
           </div>
           <div class="mcp-section">
             <label><input type="checkbox" id="lvToggle"> 🔌 แสดงมิเตอร์แรงต่ำ (ซูมใกล้ระดับ 17 ขึ้นไป)</label>
@@ -2689,6 +2728,7 @@ function toggleMapMode(){
     panel.style.display = '';
     locateBtn.style.display = '';
     document.getElementById('rulerBtn').style.display = 'flex';
+    densViewKey = ''; setTimeout(()=>{ try{ redrawDensity(); }catch(e){} }, 400);
     if(!leafletMap) initLeafletMap();
     setTimeout(()=>{ if(leafletMap){ fitMapBounds(); } }, 50);
   } else {
@@ -2700,6 +2740,9 @@ function toggleMapMode(){
     locateBtn.style.display = 'none';
     document.getElementById('rulerBtn').style.display = 'none';
     if(measureOn) setMeasureMode(false);
+    document.getElementById('densCanvas').classList.remove('on');
+    document.getElementById('densLegend').classList.remove('on');
+    densViewKey = '';
     document.getElementById('mapControlBody').classList.remove('open');
   }
 }
@@ -3389,6 +3432,215 @@ let LV_DATA = null, lvLoading = false, lvOverlays = [], drawnLv = [], lvViewKey 
 const LV_ZOOM_MIN = 17, LV_MAX_DRAW = 1500, LV_HIT_PX = 9;
 const LV_OFFICE_COLOR = { ALA:'#0f8f7e', PPY:'#3f6fd8' };
 const LV_PHASE_TEXT = { 1:'1 เฟส', 2:'2 เฟส', 4:'3 เฟส', 7:'3 เฟส (แรงสูง)' };
+/* ===== ชั้นความหนาแน่นการใช้ไฟฟ้า =====
+   วาดบนผืนผ้าใบทับแผนที่ (ไม่ใช่หมุดนับพัน เพราะหม้อแปลงมี 1,800 กว่าเครื่อง จะทำให้แผนที่หน่วง)
+   ผืนผ้าใบไม่รับการคลิก หมุดหม้อแปลงเดิมจึงยังแตะดูรายละเอียดได้ตามปกติ
+
+   ฐานการคำนวณมีสองแบบให้สลับ เพราะผลวัดโหลดจริงจาก OPSA มีไม่ครบทุกเครื่อง
+   และกระจายไม่เท่ากันในแต่ละฟีดเดอร์ ถ้าดูแต่ผลวัดอย่างเดียวจะเข้าใจผิดว่าบางโซนใช้ไฟน้อย
+     load = ผลวัดจริง  (kVA พิกัด × %โหลด)  — จริงแต่ไม่ครบ
+     kva  = พิกัดที่ติดตั้ง                  — ครบทุกเครื่องแต่เป็นศักยภาพ ไม่ใช่การใช้จริง         */
+var densOverlayOn = false, densRaf = null, densViewKey = '';
+const DENS_RADIUS_PX = 42;        // รัศมีการเกลี่ยของแผนที่ความร้อน
+const DENS_GRID_M = 1000;         // ขนาดช่องของมุมมองตารางพื้นที่
+// ซูมออกสุดทั้งเขตมีหม้อแปลงในจอเกือบสองพันเครื่อง วงกลมจะทับกันจนบังแผนที่ความร้อนหมด
+// จึงวาดวงกลมเฉพาะตอนซูมเข้าถึงระดับนี้ขึ้นไป ต่ำกว่านั้นแสดงเฉพาะความหนาแน่น
+const DENS_CIRCLE_ZOOM_MIN = 13;
+const DENS_RAMP = [[43,58,85],[46,110,120],[224,160,48],[229,57,53]];
+
+function densEnabled(){ const c = document.getElementById('densToggle'); return !!(c && c.checked); }
+function densBasis(){ const r = document.querySelector('.densBasis:checked'); return r ? r.value : 'load'; }
+function densShowCircles(){ const c = document.getElementById('densCircles'); return !!(c && c.checked); }
+function densGridMode(){ const c = document.getElementById('densGrid'); return !!(c && c.checked); }
+function densKva(d){ return parseFloat(String(d.rating || '').replace(/[^\d.]/g, '')) || 0; }
+/* น้ำหนักของหม้อแปลงหนึ่งเครื่อง ตามฐานที่เลือก — คืน 0 เมื่อไม่มีข้อมูลในฐานนั้น */
+function densWeight(d, basis){
+  const kva = densKva(d);
+  if(basis === 'kva') return kva;
+  const lp = d.opsa && d.opsa.loadPercent;
+  return (lp == null) ? 0 : kva * lp / 100;
+}
+function densRampColor(t){
+  t = Math.max(0, Math.min(1, t));
+  const x = t * (DENS_RAMP.length - 1), i = Math.min(DENS_RAMP.length - 2, Math.floor(x)), f = x - i;
+  return DENS_RAMP[i].map((v, j) => Math.round(v + (DENS_RAMP[i+1][j] - v) * f));
+}
+/* ค่าที่เปอร์เซ็นไทล์ที่กำหนด ใช้ตั้งสเกลสีแทนค่าสูงสุด
+   เพราะถ้าใช้ค่าสูงสุด หม้อแปลงใหญ่เครื่องเดียวจะทำให้ที่เหลือจมเป็นสีเดียวกันหมด */
+function densPercentile(arr, q){
+  const v = arr.filter(x => x > 0).sort((a, b) => a - b);
+  return v.length ? (v[Math.min(v.length - 1, Math.floor(v.length * q))] || v[v.length-1]) : 1;
+}
+function densTransformers(){
+  const out = [];
+  DATA.feeders.forEach(f => f.devices.forEach(d => {
+    if(d.type === 'TRANSFORMER' && d.lat != null && d.lon != null) out.push(d);
+  }));
+  return out;
+}
+function clearDensCanvas(){
+  const c = document.getElementById('densCanvas');
+  if(!c) return;
+  const g = c.getContext('2d');
+  g && g.clearRect(0, 0, c.width, c.height);
+}
+function setDensStatus(t){ const e = document.getElementById('densStatus'); if(e) e.textContent = t || ''; }
+
+function redrawDensity(){
+  const cv = document.getElementById('densCanvas');
+  const lg = document.getElementById('densLegend');
+  if(!cv) return;
+  if(!leafletMap || !mapMode || !densEnabled()){
+    cv.classList.remove('on'); lg.classList.remove('on'); clearDensCanvas(); densViewKey = '';
+    return;
+  }
+  let b, z;
+  try{ b = leafletMap.bound(); z = leafletMap.zoom(); }catch(e){ return; }
+  if(!b || b.maxLat === b.minLat) return;
+  const rect = document.getElementById('mapDiv').getBoundingClientRect();
+  const W = Math.round(rect.width), H = Math.round(rect.height);
+  if(!W || !H) return;
+  const basis = densBasis(), grid = densGridMode();
+  const circles = densShowCircles() && z >= DENS_CIRCLE_ZOOM_MIN;
+  const key = [z, W, H, basis, circles, grid, b.minLat.toFixed(5), b.maxLat.toFixed(5),
+               b.minLon.toFixed(5), b.maxLon.toFixed(5)].join('|');
+  if(key === densViewKey) return;
+  densViewKey = key;
+
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if(cv.width !== W * dpr || cv.height !== H * dpr){ cv.width = W * dpr; cv.height = H * dpr; }
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  cv.classList.add('on');
+  lg.classList.add('on');
+  lg.classList.toggle('show-circles', circles);
+  lg.querySelector('b').textContent = basis === 'kva' ? 'พิกัด kVA ที่ติดตั้ง' : 'โหลดจริงจากผลวัด';
+
+  const mercY = lat => Math.log(Math.tan(Math.PI/4 + lat*Math.PI/360));
+  const yTop = mercY(b.maxLat), yBot = mercY(b.minLat);
+  const px = lon => (lon - b.minLon) / (b.maxLon - b.minLon) * W;
+  const py = lat => (yTop - mercY(lat)) / (yTop - yBot) * H;
+
+  // เผื่อขอบไว้รอบจอ ไม่งั้นหม้อแปลงที่อยู่นอกจอนิดเดียวจะไม่ช่วยระบายสีขอบภาพ ทำให้ขอบดูเย็นผิด
+  const padLat = (b.maxLat - b.minLat) * 0.25, padLon = (b.maxLon - b.minLon) * 0.25;
+  const all = densTransformers();
+  const near = all.filter(d => d.lat >= b.minLat - padLat && d.lat <= b.maxLat + padLat
+                            && d.lon >= b.minLon - padLon && d.lon <= b.maxLon + padLon);
+  const inView = near.filter(d => d.lat >= b.minLat && d.lat <= b.maxLat && d.lon >= b.minLon && d.lon <= b.maxLon);
+
+  if(grid) densDrawGrid(g, near, b, px, py, W, H, basis);
+  else densDrawHeat(g, near, px, py, W, H, basis);
+  if(circles) densDrawCircles(g, near, px, py, basis);
+
+  const measured = inView.filter(d => d.opsa && d.opsa.loadPercent != null).length;
+  const sumKva = Math.round(inView.reduce((s, d) => s + densKva(d), 0));
+  const sumLoad = Math.round(inView.reduce((s, d) => s + densWeight(d, 'load'), 0));
+  setDensStatus(`ในหน้าจอ ${inView.length.toLocaleString()} เครื่อง · พิกัดรวม ${sumKva.toLocaleString()} kVA · `
+    + `วัดแล้ว ${measured.toLocaleString()} เครื่อง (${inView.length ? Math.round(100*measured/inView.length) : 0}%) `
+    + `โหลดจริงรวม ${sumLoad.toLocaleString()} kVA`
+    + (densShowCircles() && !circles ? ` — ซูมเข้าถึงระดับ ${DENS_CIRCLE_ZOOM_MIN} เพื่อดูวงกลมรายเครื่อง (ตอนนี้ระดับ ${z})` : ''));
+}
+/* แผนที่ความร้อน: สะสมน้ำหนักลงตารางหยาบแล้วเกลี่ยแบบเกาส์ ก่อนแปลงเป็นสี */
+function densDrawHeat(g, list, px, py, W, H, basis){
+  const G = 4, gw = Math.ceil(W / G) + 1, gh = Math.ceil(H / G) + 1;
+  const f = new Float64Array(gw * gh);
+  const R = Math.max(3, Math.round(DENS_RADIUS_PX / G));
+  let any = false;
+  list.forEach(d => {
+    const v = densWeight(d, basis);
+    if(v <= 0) return;
+    any = true;
+    const cx = Math.round(px(d.lon) / G), cy = Math.round(py(d.lat) / G);
+    for(let dy = -R; dy <= R; dy++) for(let dx = -R; dx <= R; dx++){
+      const d2 = dx*dx + dy*dy;
+      if(d2 > R*R) continue;
+      const x = cx + dx, y = cy + dy;
+      if(x < 0 || y < 0 || x >= gw || y >= gh) continue;
+      f[y*gw + x] += v * Math.exp(-3 * d2 / (R*R));
+    }
+  });
+  if(!any) return;
+  const hi = densPercentile(Array.from(f), 0.97);
+  // getImageData/putImageData ทำงานเป็นพิกเซลจริงของอุปกรณ์ ไม่สนใจ transform ที่ตั้งไว้
+  // จึงต้องใช้ขนาดจริงของผืนผ้าใบ ไม่ใช่ขนาด CSS ไม่งั้นบนจอความละเอียดสูงจะวาดแค่มุมซ้ายบน
+  const img = g.getImageData(0, 0, g.canvas.width, g.canvas.height);
+  const dpr = g.canvas.width / W;
+  for(let y = 0; y < img.height; y++) for(let x = 0; x < img.width; x++){
+    const v = f[Math.min(gh-1, ((y/dpr)/G)|0) * gw + Math.min(gw-1, ((x/dpr)/G)|0)];
+    if(v <= 0) continue;
+    const t = Math.min(1, v / hi);
+    if(t < 0.035) continue;   // ค่าจาง ๆ ปล่อยให้โปร่งไปเลย ไม่งั้นทั้งแผนที่จะถูกเคลือบหมองทั้งผืน
+    const col = densRampColor(t), i = (y*img.width + x) * 4;
+    img.data[i] = col[0]; img.data[i+1] = col[1]; img.data[i+2] = col[2];
+    img.data[i+3] = Math.round(255 * Math.min(0.72, 0.03 + 0.80 * t));
+  }
+  g.putImageData(img, 0, 0);
+}
+/* ตารางพื้นที่: รวมน้ำหนักเป็นช่องละ 1 กม. เอาไว้แบ่งโซนงาน */
+function densDrawGrid(g, list, b, px, py, W, H, basis){
+  const mLat = 110574, mLon = 111320 * Math.cos((b.minLat + b.maxLat)/2 * Math.PI/180);
+  const lat0 = Math.floor(b.minLat * mLat / DENS_GRID_M) * DENS_GRID_M / mLat;
+  const lon0 = Math.floor(b.minLon * mLon / DENS_GRID_M) * DENS_GRID_M / mLon;
+  const cells = new Map();
+  list.forEach(d => {
+    const v = densWeight(d, basis);
+    if(v <= 0) return;
+    const i = Math.floor((d.lon - lon0) * mLon / DENS_GRID_M), j = Math.floor((d.lat - lat0) * mLat / DENS_GRID_M);
+    const k = i + '_' + j;
+    cells.set(k, (cells.get(k) || 0) + v);
+  });
+  if(!cells.size) return;
+  const hi = densPercentile([...cells.values()], 0.90);
+  cells.forEach((v, k) => {
+    const [i, j] = k.split('_').map(Number);
+    const x0 = px(lon0 + i * DENS_GRID_M / mLon), x1 = px(lon0 + (i+1) * DENS_GRID_M / mLon);
+    const y0 = py(lat0 + j * DENS_GRID_M / mLat), y1 = py(lat0 + (j+1) * DENS_GRID_M / mLat);
+    const t = Math.min(1, v / hi), col = densRampColor(t);
+    g.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${(0.30 + 0.48*t).toFixed(3)})`;
+    g.fillRect(x0, y1, x1 - x0, y0 - y1);
+    g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 0.6;
+    g.strokeRect(x0, y1, x1 - x0, y0 - y1);
+  });
+}
+/* วงกลมรายเครื่อง: ขนาดตามโหลด สีตาม %โหลด ตัวที่ยังไม่มีผลวัดเป็นวงโปร่งสีเทา */
+function densDrawCircles(g, list, px, py, basis){
+  const ws = list.map(d => densWeight(d, basis));
+  const hi = densPercentile(ws, 0.98);
+  list.filter(d => densWeight(d, basis) <= 0).forEach(d => {
+    g.beginPath(); g.arc(px(d.lon), py(d.lat), 2.6, 0, 7);
+    g.strokeStyle = 'rgba(200,195,182,.75)'; g.lineWidth = 1.1; g.stroke();
+  });
+  list.filter(d => densWeight(d, basis) > 0)
+      .sort((a, c) => densWeight(c, basis) - densWeight(a, basis))
+      .forEach(d => {
+    const r = 3 + 15 * Math.sqrt(Math.min(1, densWeight(d, basis) / hi));
+    const lp = d.opsa && d.opsa.loadPercent;
+    const col = lp == null ? '120,150,200' : lp >= 100 ? '198,40,40' : lp >= 80 ? '224,160,48' : '46,158,143';
+    g.beginPath(); g.arc(px(d.lon), py(d.lat), r, 0, 7);
+    g.fillStyle = `rgba(${col},.34)`; g.fill();
+    g.strokeStyle = `rgba(${col},.95)`; g.lineWidth = 1.3; g.stroke();
+  });
+}
+function densRequestRedraw(){
+  if(densRaf) return;
+  densRaf = requestAnimationFrame(()=>{ densRaf = null; try{ redrawDensity(); }catch(e){} });
+}
+(function bindDensity(){
+  const chk = document.getElementById('densToggle');
+  if(!chk) return;
+  const refresh = ()=>{ densViewKey = ''; densRequestRedraw(); };
+  chk.addEventListener('change', refresh);
+  document.querySelectorAll('.densBasis').forEach(r => r.addEventListener('change', refresh));
+  ['densCircles','densGrid'].forEach(id => {
+    const e = document.getElementById(id); if(e) e.addEventListener('change', refresh);
+  });
+  // ตามการเลื่อน/ซูมแบบเดียวกับชั้นเสาไฟ — ถ้ามุมมองไม่เปลี่ยน redrawDensity จะคืนทันทีโดยไม่วาดใหม่
+  setInterval(()=>{ if(mapMode && densEnabled()) densRequestRedraw(); }, 500);
+  window.addEventListener('resize', ()=>{ densViewKey = ''; densRequestRedraw(); });
+})();
+
 function lvEnabled(){ const c = document.getElementById('lvToggle'); return !!(c && c.checked); }
 function lvOfficesWanted(){
   return new Set(Array.from(document.querySelectorAll('.lvOfficeChk:checked')).map(c=>c.value));
