@@ -354,7 +354,56 @@
   .pole-manual{width:100%;margin-top:8px;padding:9px;border-radius:8px;border:1.5px dashed var(--pea-purple);
     background:#faf8fd;color:var(--pea-purple);font:inherit;font-size:.82rem;cursor:pointer;}
   @keyframes polePulse{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.18);opacity:.6;}}
-</style>
+
+  /* ===================================================================
+     อ่านง่ายทุกอุปกรณ์ — ของเดิมตรึงขนาดฐานไว้ 16px ทุกจอ มือถือ ไอแพด
+     และคอมจึงเห็นตัวอักษรเท่ากันหมด และบนคอมแผงกว้างแค่ 520px
+     ตัวอักษรไทยมีสระบนล่าง ต้องใหญ่กว่าอังกฤษจึงจะอ่านออกเท่ากัน
+     =================================================================== */
+  @media (min-width:700px){ html,body{ font-size:17.5px; } }
+  @media (min-width:1100px){ html,body{ font-size:19px; } }
+  .chk-main .k{ font-size:.86rem; color:#5a5650; }
+  .chk-main .v{ font-size:1.02rem; }
+  .chk-btn{ font-size:.92rem; padding:12px 14px; min-height:46px; min-width:74px; }
+  .chk-need{ font-size:.82rem; }
+  .chk-summary{ font-size:.88rem; }
+  .sec-title{ font-size:1.02rem; }
+  .sec-title .req{ font-size:.82rem; }
+  .photo-slot-title{ font-size:.96rem; }
+  .photo-slot-hint{ font-size:.86rem; }
+  .pole-hint{ font-size:.86rem; }
+  .pole-legend{ font-size:.82rem; }
+  .pole-tools button{ min-height:44px; font-size:.86rem; }
+  .check{ font-size:.95rem; padding:12px; min-height:48px; align-items:center; }
+  .check input{ width:22px;height:22px;margin-top:0; }
+  .seg3 label{ font-size:.9rem; padding:13px 6px; min-height:50px; }
+  .btn-main{ font-size:1.02rem; padding:14px; min-height:52px; }
+  .pp-text{ font-size:.92rem; }
+  .muted-note{ font-size:.86rem; color:var(--muted); }
+  /* ปุ่มเดียวจบเมื่อทุกช่องตรง — เคสที่เจอบ่อยที่สุด จาก 5 แตะเหลือ 1 */
+  .allok-btn{ width:100%; border:2px solid var(--good); background:#e8f5e9; color:var(--good);
+    font:700 .96rem inherit; border-radius:10px; padding:13px 10px; min-height:50px; cursor:pointer; margin-bottom:4px; }
+  .allok-btn:active{ background:#d6ecd8; }
+  .allok-hint{ font-size:.82rem; color:var(--muted); line-height:1.5; margin-bottom:6px; }
+  /* เห็นความคืบหน้าได้ตลอด ไม่ต้องกดตรวจสอบก่อนจึงจะรู้ว่าลืมช่องไหน */
+  .chk-progress{ display:flex; align-items:center; gap:8px; margin:4px 0 8px; font-size:.86rem; color:var(--muted); }
+  .chk-progress .bar{ flex:1; height:8px; border-radius:4px; background:#eceae3; overflow:hidden; }
+  .chk-progress .bar i{ display:block; height:100%; background:var(--good); border-radius:4px; transition:width .18s ease; }
+  .chk-progress.done{ color:var(--good); font-weight:700; }
+  /* พิกัดเพี้ยนไกลผิดปกติต้องสะดุดตา ไม่ใช่บรรทัดเล็กกลมกลืนกับช่องอื่น */
+  .coord-alarm{ background:#fdecea; border:1.5px solid #e59b94; border-radius:10px; padding:10px 12px;
+    margin-top:8px; font-size:.92rem; line-height:1.65; color:#8d2018; }
+  .coord-alarm b{ font-size:1.06rem; }
+  .offline-note{ font-size:.86rem; color:#1b5e20; background:#eef7ef; border:1px solid #cfe4d2;
+    border-radius:9px; padding:9px 11px; margin-bottom:10px; line-height:1.6; }
+  /* จอใหญ่: แผงกว้างขึ้นและวางสองคอลัมน์ แทนที่จะคงความกว้างเท่ามือถือ */
+  @media (min-width:1100px){
+    #detailPanel{ max-width:980px; width:980px; }
+    #detailBody{ padding:20px 24px calc(20px + env(safe-area-inset-bottom)); }
+    .sec-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+    .sec-grid > .sec{ margin-bottom:0; }
+  }
+  </style>
 </head>
 <body>
 <div id="app">
@@ -2014,7 +2063,10 @@ function renderDetailForm(){
 
     <div class="sec">
       <div class="sec-title">2. ตรวจสอบข้อมูลในระบบ <span class="req">จำเป็น</span></div>
-      <div style="font-size:.76rem;color:var(--muted);margin-bottom:4px;">เทียบกับของจริงหน้างานทีละช่อง</div>
+      <div class="muted-note" style="margin-bottom:4px;">เทียบกับของจริงหน้างานทีละช่อง</div>
+      <div class="chk-progress" id="chkProgress"><span id="chkProgressText"></span><span class="bar"><i></i></span></div>
+      <button type="button" class="allok-btn" id="allOkBtn"></button>
+      <div class="allok-hint" id="allOkHint">กดปุ่มเดียวจบเมื่อทุกอย่างตรงตามระบบ · ช่องไหนไม่ตรงค่อยกด ✏ แก้ ทีหลังได้</div>
       <div id="checkList">
         ${CHECK_FIELDS.map(cf=>`
         <div class="chk-row pending" data-key="${cf.key}">
@@ -2036,15 +2088,17 @@ function renderDetailForm(){
             <div class="chk-main"><div class="k">ตำแหน่ง (จาก GPS ข้อ 1)</div><div class="v" id="locCheckText">ยังไม่ได้จับ GPS</div></div>
             <span class="chk-auto" id="locCheckBadge"></span>
           </div>
+          <div id="coordAlarm"></div>
           <div id="coordUpdateWrap"></div>
         </div>
       </div>
-      <div style="font-size:.76rem;color:var(--muted);margin-top:8px;">ปัญหาอื่นที่พบ</div>
+      <div class="muted-note" style="margin-top:8px;">ปัญหาอื่นที่พบ</div>
       <label class="check"><input type="checkbox" class="issueChk" data-key="notFound"> หาหม้อแปลงไม่พบ / ถูกรื้อถอนแล้ว</label>
       <label class="check"><input type="checkbox" class="issueChk" data-key="damaged"> สภาพชำรุด / ต้องแจ้งซ่อม</label>
       <div class="chk-summary pend" id="checkSummary"></div>
     </div>
 
+    <div class="sec-grid">
     <div class="sec">
       <div class="sec-title">3. ต้นทาง: หม้อแปลงรับไฟจากอุปกรณ์ใด</div>
       <div id="parentInfo"></div>
@@ -2075,7 +2129,9 @@ function renderDetailForm(){
       </div>`).join('')}
       <textarea class="txt" id="noteInput" rows="2" placeholder="หมายเหตุ (ถ้ามี)" style="margin-top:10px;"></textarea>
     </div>
+    </div>
 
+    <div class="offline-note">📶 ไม่มีสัญญาณก็กดบันทึกได้ — ระบบเก็บไว้ในเครื่องแล้วส่งขึ้นชีตเองเมื่อกลับมาออนไลน์ งานที่สำรวจไม่หาย</div>
     <div class="form-err" id="formErr"></div>
     <button class="btn-main" id="reviewBtn">ตรวจสอบก่อนบันทึก ›</button>
   `;
@@ -2301,6 +2357,15 @@ function bindDetailForm(){
   });
 
   document.getElementById('gpsBtn').addEventListener('click', startGps);
+  // ปุ่มเดียวติ๊กช่องที่ยังไม่ได้ตรวจให้เป็น "ตรง" ทั้งหมด
+  // ไม่แตะช่องที่กด "แก้" ไว้แล้ว เพื่อไม่ให้ค่าที่พิมพ์ไปแล้วหาย
+  on('allOkBtn', ()=>{
+    const left = CHECK_FIELDS.filter(cf=>!(form.checks[cf.key] || {}).state);
+    if(!left.length) return;
+    left.forEach(cf=>{ form.checks[cf.key] = { state:'ok', value:'' }; });
+    syncChecksUi();
+    showToast('ติ๊กว่าตรงตามระบบให้แล้ว ' + left.length + ' ช่อง', 'ok');
+  });
   document.getElementById('noGpsChk').addEventListener('change', e=>{ form.noGps = e.target.checked; syncChecksUi(); });
 
   body.querySelectorAll('.chk-row[data-key] .chk-btn').forEach(btn=>btn.addEventListener('click', ()=>{
@@ -2530,7 +2595,42 @@ function syncChecksUi(rebuildSummaryOnly){
     else if(form.status === 'match'){ sum.className = 'chk-summary ok'; sum.textContent = 'สรุปผล: ✅ ถูกต้องทุกช่อง'; }
     else { sum.className = 'chk-summary pend'; sum.textContent = `ยังตรวจไม่ครบ: ${pending.join(', ')}`; }
   }
+  updateCheckProgress(pending);
+  renderCoordAlarm(v);
   if(!rebuildSummaryOnly) renderCoordUpdateOption();
+}
+/* แถบความคืบหน้าและปุ่มตรงทั้งหมด — ให้เห็นตลอดว่าเหลือกี่ช่อง
+   ของเดิมต้องกด "ตรวจสอบก่อนบันทึก" ก่อนจึงจะรู้ว่าลืมช่องไหน */
+function updateCheckProgress(pending){
+  const wrap = document.getElementById('chkProgress');
+  const btn  = document.getElementById('allOkBtn');
+  const hint = document.getElementById('allOkHint');
+  if(!wrap || !btn) return;
+  const total = CHECK_FIELDS.length;
+  const left  = form.issues.notFound ? 0 : pending.length;
+  const done  = total - left;
+  wrap.classList.toggle('done', left === 0);
+  document.getElementById('chkProgressText').innerHTML = left === 0
+    ? `✓ ตรวจครบ ${total} ช่องแล้ว`
+    : `ตรวจแล้ว <b>${done} / ${total}</b> ช่อง`;
+  wrap.querySelector('.bar i').style.width = Math.round(100 * done / total) + '%';
+  const show = left > 0 && !form.issues.notFound;
+  btn.style.display  = show ? '' : 'none';
+  hint.style.display = show ? '' : 'none';
+  btn.textContent = (done === 0)
+    ? `✓ ตรงตามระบบทั้ง ${total} ช่อง`
+    : `✓ ที่เหลืออีก ${left} ช่องตรงตามระบบ`;
+}
+/* ห่างไกลผิดปกติ = พิกัดในระบบผิด หรือเปิดผิดเครื่อง ไม่ใช่ GPS คลาดเคลื่อน
+   ต้องสะดุดตาให้หยุดคิดก่อนติ๊กแก้พิกัด */
+const COORD_ALARM_M = 500;
+function renderCoordAlarm(v){
+  const box = document.getElementById('coordAlarm');
+  if(!box) return;
+  if(!v || v.kind !== 'bad' || !(v.dist > COORD_ALARM_M)){ box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="coord-alarm">📍 พิกัดที่จับได้ห่างจากพิกัดในระบบ <b>${escapeHtml(fmtDist(v.dist))}</b><br>
+    ไกลผิดปกติ ไม่ใช่ความคลาดเคลื่อนของ GPS — ตรวจว่าเปิดถูกเครื่องหรือเปล่า
+    ถ้าใช่เครื่องนี้จริง แปลว่าพิกัดในระบบผิด ให้ติ๊กแก้พิกัดด้านล่าง</div>`;
 }
 function syncStatusUi(){
   document.getElementById('noGpsWrap').style.display = checkPos() ? 'none' : 'flex';
