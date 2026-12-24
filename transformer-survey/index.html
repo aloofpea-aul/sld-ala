@@ -403,7 +403,138 @@
     .sec-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
     .sec-grid > .sec{ margin-bottom:0; }
   }
+  
+  /* ====================================================================
+     ระบบดีไซน์ "แผ่นป้ายหม้อแปลง"
+     ยึดจากของจริงในงาน — ป้ายโลหะตอกเลขบนตัวถัง เทปคาดสีบอกสถานะอุปกรณ์
+     และใบตรวจบนคลิปบอร์ด จึงเป็นงานแบน คมชัด สู้แสงแดดกลางแจ้งได้
+     คนใช้ยืนกลางแดด มือเดียว บางทีใส่ถุงมือ ทุกอย่างจึงใหญ่และคอนทราสต์สูง
+     ==================================================================== */
+  :root{
+    --ink:#191426; --ink-2:#5b5470;
+    --t-id:1.25rem; --t-title:1.06rem; --t-body:.95rem; --t-meta:.86rem; --t-micro:.8rem;
+    --tap:48px;
+  }
+  html,body{ font-family:"IBM Plex Sans Thai","Noto Sans Thai","TH Sarabun New",sans-serif; color:var(--ink); }
+  .mono,.tr-id,.chk-main .v,.opsa-kpi .v,#detailTitle{
+    font-family:"IBM Plex Mono","Consolas",monospace; font-variant-numeric:tabular-nums; }
+
+  /* ---------- ไม่มีตัวอักษรไหนในแอปเล็กกว่า 12.8px อีก ---------- */
+  #userBadge,#mapLegend,#mapLegend .lg-toggle,#mapNote,#progressRow,#saveErrList,#userPickErr,
+  #viewToggle button,#mapCard .mc-status,.chip,.hdr-link,.hist-meta,.hist-note,.hist-older,.hist-photo,
+  .last-check,.map-btn,.nav-row a,.nav-row button,.opsa-hint,.opsa-none,.opsa-sub,.pole-tools button,
+  .prev-note,.prev-reset,.step,.tr-desc,.tr-rating,.up-path,.ph-grid,.prev-meta{ font-size:var(--t-micro); }
+  .cand .cdist,.cand .cmeta,.chk-auto,.opsa-loss,.photo-meta,.pole-state,.tr-dist,
+  .opsa-badge,.opsa-box .k,.opsa-kpi .k,.chk-need,.sec-title .req{ font-size:var(--t-micro); }
+  .fd-chip,.tag,.opsa-scale,.opsa-foot,.pc-badge,.ph-btn,.tm-label{ font-size:var(--t-micro); }
+  .tm-label{ font-size:12.8px; }
+  .pop-body,.pop-btn{ font-size:13.5px; }
+
+  /* ---------- ส่วนหัวและช่องค้นหา ---------- */
+  header h1{ font-size:var(--t-title); letter-spacing:-.01em; }
+  .hdr-link{ padding:9px 11px; border-radius:8px; }
+  #userBadge{ padding:9px 12px; border-radius:999px; min-height:40px; }
+  #controls{ padding:10px 12px; gap:7px; }
+  #feederSelect{ font-size:var(--t-micro); padding:11px 7px; min-height:44px; }
+  #searchInput{ padding:12px 13px; border-radius:9px; min-height:44px; }
+  #viewToggle button{ padding:10px 13px; min-height:40px; }
+
+  /* ---------- ความคืบหน้าของทั้งงาน: ตัวเลขใหญ่ อ่านจบในวินาทีเดียว ---------- */
+  #statusBar{ padding:11px 12px 8px; }
+  /* ความคืบหน้าอ่านก่อน แถบเป็นภาพประกอบ ไม่ใช่กลับกัน */
+  #progressRow{ gap:11px; margin-bottom:9px; color:var(--ink-2); }
+  #progressTrack{ height:10px; border-radius:5px; order:2; }
+  #progressText{ font-weight:700; font-size:var(--t-body); color:var(--ink); order:1; }
+  /* จอแคบ ส่วนหัวมีของเยอะจนชื่อแอปโดนตัด เหลือเฉพาะไอคอนของลิงก์ */
+  @media (max-width:430px){
+    .hdr-link{ font-size:0; padding:9px 10px; }
+    .hdr-link::first-letter{ font-size:1rem; }
+    #userBadge{ max-width:120px; }
+  }
+
+  /* ---------- ตัวกรอง: 4 ตัวหลัก ที่เหลือซ่อนไว้หลังปุ่มเดียว ---------- */
+  .chip{ padding:9px 13px; min-height:42px; border-radius:999px; border-width:1.5px;
+    font-weight:600; display:inline-flex; align-items:center; color:var(--ink-2); }
+  .chip.on{ font-weight:700; }
+  #filterRow.collapsed .chip.extra{ display:none; }
+  #filterRow.collapsed > span{ display:none; }
+  #moreFilterChip{ border-style:dashed; font-weight:700; color:var(--pea-purple); }
+
+  /* ---------- แถวรายการ: แถบสีซ้ายคือสถานะ กวาดตาผ่านก็รู้ ---------- */
+  .tr-row{ position:relative; align-items:flex-start; gap:11px; padding:12px 14px 12px 20px;
+    border-bottom:none; margin:0 0 8px; background:#fff; border:1.5px solid var(--line);
+    border-radius:12px; }
+  main#listBody{ padding:10px 12px calc(14px + env(safe-area-inset-bottom)); background:var(--paper); }
+  .st-dot{ position:absolute; left:0; top:-1.5px; bottom:-1.5px; width:7px; height:auto;
+    border-radius:12px 0 0 12px; border:none; box-shadow:none; background:#c8803a; }
+  .st-dot.verified{ background:#0f7a3d; box-shadow:none; }
+  .st-dot.mismatch{ background:#c0291f; box-shadow:none; }
+  .st-dot.unverified{ background:#c8803a; }
+  .tr-main{ gap:3px; }
+  .tr-line{ gap:8px; align-items:baseline; }
+  .tr-id{ font-size:var(--t-id); color:#2e1a56; letter-spacing:-.02em; }
+  .tr-rating{ color:var(--ink-2); font-weight:700; }
+  .tr-dist{ font-size:var(--t-body); font-weight:700; color:var(--ink); }
+  .tr-desc{ color:var(--ink-2); }
+  .fd-chip{ padding:3px 8px; border-radius:6px; font-weight:700; }
+  .tag{ height:auto; padding:3px 9px; border-radius:999px; font-weight:700; }
+  .empty-note{ font-size:var(--t-body); }
+
+  /* ---------- แถบล่างติดหน้าจอ: เครื่องที่ใกล้ที่สุด กดเริ่มได้ทันที ---------- */
+  #nearDock{ display:none; flex-shrink:0; background:#fff; border-top:1.5px solid var(--line);
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom)); align-items:center; gap:11px;
+    box-shadow:0 -4px 16px rgba(25,20,38,.09); }
+  #nearDock.on{ display:flex; }
+  #nearDock .nd-meta{ flex:1; min-width:0; }
+  #nearDock .nd-id{ display:block; font-size:var(--t-meta); font-weight:700;
+    font-family:"IBM Plex Mono","Consolas",monospace; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #nearDock .nd-sub{ display:block; font-size:var(--t-micro); color:var(--ink-2);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #nearDock button{ font-family:inherit; font-size:var(--t-body); font-weight:700; color:#fff;
+    background:var(--pea-purple); border:none; border-radius:11px; padding:0 18px; min-height:50px; flex:0 0 auto; }
+
+  /* ---------- ฟอร์มสำรวจ ---------- */
+  #detailBody{ padding-bottom:calc(96px + env(safe-area-inset-bottom)); }
+  .sec{ border-width:1.5px; border-radius:12px; padding:13px; }
+  .sec-title{ font-size:var(--t-title); align-items:center; }
+  .sec-title .req{ margin-left:auto; font-weight:700; }
+  .chk-main .k{ font-size:var(--t-meta); color:var(--ink-2); }
+  .chk-main .v{ font-size:var(--t-title); }
+  .chk-btn{ font-size:var(--t-meta); min-height:var(--tap); min-width:72px; border-width:1.5px; }
+  .allok-btn{ min-height:54px; font-size:1rem; }
+  .check{ font-size:var(--t-body); min-height:var(--tap); border-width:1.5px; }
+  .seg3 label{ font-size:var(--t-meta); min-height:52px; }
+  .btn-main{ font-size:1rem; min-height:54px; border-radius:11px; }
+  .photo-slot-title{ font-size:var(--t-body); }
+  .photo-slot-hint,.pole-hint,.muted-note,.allok-hint,.gps-live{ font-size:var(--t-meta); color:var(--ink-2); }
+  .coord-alarm{ border-left-width:6px; }
+  .nav-row a,.nav-row button{ min-height:44px; display:inline-flex; align-items:center; }
+  .photo-pick label{ min-height:52px; font-size:var(--t-body); }
+
+  /* ---------- แถบล่างในฟอร์ม: ปุ่มบันทึกอยู่ตรงหน้าเสมอ ---------- */
+  #formDock{ display:none; position:absolute; left:0; right:0; bottom:0; z-index:20;
+    background:#fff; border-top:1.5px solid var(--line);
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom)); align-items:center; gap:11px;
+    box-shadow:0 -4px 16px rgba(25,20,38,.1); }
+  #formDock.on{ display:flex; }
+  #formDock .fd-meta{ flex:1; min-width:0; }
+  #formDock .fd-main{ display:block; font-size:var(--t-meta); font-weight:700; }
+  #formDock .fd-sub{ display:block; font-size:var(--t-micro); color:var(--ink-2); line-height:1.45;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #formDock button{ font-family:inherit; font-size:var(--t-body); font-weight:700; color:#fff;
+    background:var(--pea-purple); border:none; border-radius:11px; padding:0 18px; min-height:50px; flex:0 0 auto; }
+  #formDock button.dim{ background:#b6aec8; }
+  #detailPanel{ position:relative; }
+  #reviewBtn{ display:none; }
+
+  /* ---------- กล่อง OPSA และประวัติ ---------- */
+  .opsa-kpi .k,.opsa-box .k{ color:var(--ink-2); }
+  .opsa-head{ font-size:var(--t-body); }
+  .hist-title{ font-size:var(--t-body); }
+  .ph-btn{ min-height:38px; padding:0 11px; }
   </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap">
 </head>
 <body>
 <div id="app">
@@ -428,31 +559,36 @@
       <div id="progressTrack"><i class="p-ok"></i><i class="p-bad"></i></div>
       <span id="progressText"></span>
     </div>
-    <div id="filterRow">
+    <div id="filterRow" class="collapsed">
       <button class="chip near" id="nearBtn">📍 ใกล้ฉัน</button>
       <button class="chip on" data-filter="all">ทั้งหมด<span class="n"></span></button>
       <button class="chip" data-filter="unverified">ยังไม่ตรวจ<span class="n"></span></button>
       <button class="chip" data-filter="verified">ถูกต้อง<span class="n"></span></button>
       <button class="chip" data-filter="mismatch">ไม่ถูกต้อง<span class="n"></span></button>
-      <button class="chip" data-filter="nogps">ไม่มีพิกัด<span class="n"></span></button>
-      <button class="chip" data-filter="parentest">ต้นทางยังไม่ยืนยัน<span class="n"></span></button>
+      <button class="chip" id="moreFilterChip" type="button">ตัวกรองอื่น</button>
+      <button class="chip extra" data-filter="nogps">ไม่มีพิกัด<span class="n"></span></button>
+      <button class="chip extra" data-filter="parentest">ต้นทางยังไม่ยืนยัน<span class="n"></span></button>
       <span style="width:1px;background:var(--line);flex:0 0 auto;margin:2px 2px;"></span>
-      <button class="chip" data-filter="loadmeasured">⚡ วัดโหลดแล้ว<span class="n"></span></button>
-      <button class="chip" data-filter="loadover">⚡ โหลดเกิน<span class="n"></span></button>
-      <button class="chip" data-filter="loadstale">🕓 ควรวัดใหม่<span class="n"></span></button>
-      <button class="chip" id="txPlanBtn">📋 แผนงานวัดโหลด</button>
-      <button class="chip" id="txlReportBtn">📊 รายงานโหลด</button>
+      <button class="chip extra" data-filter="loadmeasured">⚡ วัดโหลดแล้ว<span class="n"></span></button>
+      <button class="chip extra" data-filter="loadover">⚡ โหลดเกิน<span class="n"></span></button>
+      <button class="chip extra" data-filter="loadstale">🕓 ควรวัดใหม่<span class="n"></span></button>
+      <button class="chip extra" id="txPlanBtn">📋 แผนงานวัดโหลด</button>
+      <button class="chip extra" id="txlReportBtn">📊 รายงานโหลด</button>
       <span id="txlQueueChip" class="chip" style="display:none;background:#fff4e5;color:#6b4200;border-color:#e8c48e;"></span>
       <span style="width:1px;background:var(--line);flex:0 0 auto;margin:2px 2px;"></span>
-      <button class="chip tx" data-tx="PEA">จำหน่าย<span class="n"></span></button>
-      <button class="chip tx" data-tx="PRIVATE">เฉพาะราย<span class="n"></span></button>
-      <button class="chip tx" data-tx="PUBLIC">สาธารณะ<span class="n"></span></button>
-      <button class="chip tx" data-tx="TEMP">ชั่วคราว<span class="n"></span></button>
-      <button class="chip tx" data-tx="UNKNOWN">รอจำแนก<span class="n"></span></button>
+      <button class="chip tx extra" data-tx="PEA">จำหน่าย<span class="n"></span></button>
+      <button class="chip tx extra" data-tx="PRIVATE">เฉพาะราย<span class="n"></span></button>
+      <button class="chip tx extra" data-tx="PUBLIC">สาธารณะ<span class="n"></span></button>
+      <button class="chip tx extra" data-tx="TEMP">ชั่วคราว<span class="n"></span></button>
+      <button class="chip tx extra" data-tx="UNKNOWN">รอจำแนก<span class="n"></span></button>
     </div>
   </div>
 
   <main id="listBody"></main>
+  <div id="nearDock">
+    <div class="nd-meta"><span class="nd-id"></span><span class="nd-sub"></span></div>
+    <button type="button" id="nearGoBtn">เริ่มสำรวจ</button>
+  </div>
   <div id="mapView">
     <div id="mapEl"></div>
     <div id="mapNote"></div>
@@ -495,6 +631,10 @@
       <button id="detailCloseBtn" aria-label="ปิด">✕</button>
     </div>
     <div id="detailBody"></div>
+      <div id="formDock">
+        <div class="fd-meta"><span class="fd-main"></span><span class="fd-sub"></span></div>
+        <button type="button" id="formDockBtn">ตรวจสอบก่อนบันทึก</button>
+      </div>
   </div>
 </div>
 
@@ -1057,8 +1197,63 @@ function renderList(){
     row.addEventListener('click', ()=>openDetail(row.dataset.feeder, row.dataset.id));
   });
 }
+/* ตัวกรองมี 17 ตัว เรียงยาวจนต้องเลื่อนหา เหลือไว้ 4 ตัวที่ใช้บ่อย
+   ที่เหลือซ่อนหลังปุ่มเดียว แต่ถ้ามีตัวที่ซ่อนถูกเลือกอยู่ ต้องกางไว้ ไม่งั้นคนใช้จะงงว่าทำไมรายการหาย */
+function syncMoreFilters(){
+  const row = document.getElementById('filterRow');
+  const btn = document.getElementById('moreFilterChip');
+  if(!row || !btn) return;
+  const activeHidden = !!row.querySelector('.chip.extra.on');
+  if(activeHidden) row.classList.remove('collapsed');
+  const open = !row.classList.contains('collapsed');
+  btn.textContent = open ? 'ย่อตัวกรอง' : 'ตัวกรองอื่น';
+  btn.classList.toggle('on', open && activeHidden);
+}
+(function bindMoreFilters(){
+  const btn = document.getElementById('moreFilterChip');
+  if(!btn) return;
+  btn.addEventListener('click', ()=>{
+    const row = document.getElementById('filterRow');
+    if(row.classList.contains('collapsed')) row.classList.remove('collapsed');
+    else if(!row.querySelector('.chip.extra.on')) row.classList.add('collapsed');
+    else { row.querySelectorAll('.chip.extra.on').forEach(c=>c.click()); row.classList.add('collapsed'); }
+    syncMoreFilters();
+  });
+})();
+
+/* แถบล่างหน้ารายการ — เครื่องที่ใกล้ที่สุดที่ยังไม่ได้ตรวจ กดเริ่มได้เลย
+   ไม่ต้องเล็งแถวเล็ก ๆ ตอนถือมือถือมือเดียว */
+var nearDockTarget = null;
+function renderNearDock(){
+  const dock = document.getElementById('nearDock');
+  if(!dock) return;
+  if(isMapView){ dock.classList.remove('on'); return; }
+  let best = null, bestD = Infinity;
+  try{
+    getFilteredTransformers().filtered.forEach(({f, d})=>{
+      if(trStatus(d) !== 'unverified') return;
+      const dist = distanceFromMe(d);
+      if(dist == null || dist >= bestD) return;
+      bestD = dist; best = { f, d, dist };
+    });
+  }catch(e){ best = null; }
+  nearDockTarget = best;
+  if(!best){ dock.classList.remove('on'); return; }
+  dock.querySelector('.nd-id').textContent = best.d.id;
+  dock.querySelector('.nd-sub').textContent =
+    `ใกล้ที่สุดที่ยังไม่ตรวจ · ห่าง ${fmtDist(best.dist)}` + (best.d.rating ? ' · ' + best.d.rating : '');
+  dock.classList.add('on');
+}
+(function bindNearDock(){
+  const b = document.getElementById('nearGoBtn');
+  if(b) b.addEventListener('click', ()=>{
+    if(nearDockTarget) openDetail(nearDockTarget.f.id, nearDockTarget.d.id);
+  });
+})();
+
 function refreshView(){
   if(isMapView) renderMapMarkers(); else renderList();
+  try{ syncMoreFilters(); renderNearDock(); }catch(e){}
   if(isMapView){ const r = getFilteredTransformers(); renderStatusBar(r.all, r.searched); }
 }
 document.getElementById('feederSelect').addEventListener('change', e=>{
@@ -1907,6 +2102,7 @@ function closeDetail(){
   if(saving) return; // ระหว่างบันทึกห้ามปิด
   if(activeGps){ activeGps.stop(); activeGps = null; }
   document.getElementById('detailOverlay').classList.remove('show');
+  const fd = document.getElementById('formDock'); if(fd) fd.classList.remove('on');
   form = null;
 }
 document.getElementById('detailCloseBtn').addEventListener('click', closeDetail);
@@ -2596,6 +2792,7 @@ function syncChecksUi(rebuildSummaryOnly){
     else { sum.className = 'chk-summary pend'; sum.textContent = `ยังตรวจไม่ครบ: ${pending.join(', ')}`; }
   }
   updateCheckProgress(pending);
+  updateFormDock(pending);
   renderCoordAlarm(v);
   if(!rebuildSummaryOnly) renderCoordUpdateOption();
 }
@@ -2621,6 +2818,29 @@ function updateCheckProgress(pending){
     ? `✓ ตรงตามระบบทั้ง ${total} ช่อง`
     : `✓ ที่เหลืออีก ${left} ช่องตรงตามระบบ`;
 }
+/* แถบล่างของฟอร์ม — บอกตลอดว่าเหลืออะไร และมีปุ่มหลักอยู่ตรงหน้าเสมอ
+   ของเดิมปุ่มอยู่ท้ายฟอร์ม ต้องเลื่อนลงไปกดแล้วถูกตีกลับขึ้นมาหาช่องที่ลืม */
+function updateFormDock(pending){
+  const dock = document.getElementById('formDock');
+  if(!dock) return;
+  if(!form){ dock.classList.remove('on'); return; }
+  const need = [];
+  if(!checkPos() && !form.noGps) need.push('GPS');
+  if(!form.issues.notFound && pending && pending.length) need.push(`อีก ${pending.length} ช่อง`);
+  if(!Object.keys(form.photos || {}).length) need.push('รูปถ่าย');
+  const total = CHECK_FIELDS.length;
+  const done = total - ((form.issues.notFound ? 0 : (pending || []).length));
+  dock.querySelector('.fd-main').textContent = `ตรวจแล้ว ${done} จาก ${total} ช่อง`;
+  dock.querySelector('.fd-sub').textContent = need.length ? 'ยังขาด ' + need.join(' · ') : 'ครบแล้ว ตรวจทานอีกครั้งก่อนบันทึก';
+  const btn = dock.querySelector('button');
+  btn.classList.toggle('dim', need.length > 0);
+  dock.classList.add('on');
+}
+(function bindFormDock(){
+  const b = document.getElementById('formDockBtn');
+  if(b) b.addEventListener('click', ()=>{ if(typeof reviewForm === 'function') reviewForm(); });
+})();
+
 /* ห่างไกลผิดปกติ = พิกัดในระบบผิด หรือเปิดผิดเครื่อง ไม่ใช่ GPS คลาดเคลื่อน
    ต้องสะดุดตาให้หยุดคิดก่อนติ๊กแก้พิกัด */
 const COORD_ALARM_M = 500;
@@ -2833,6 +3053,8 @@ function parentNoteHtml(){
 }
 
 function renderConfirm(){
+  // หน้ายืนยันมีปุ่มของตัวเอง ซ่อนแถบล่างของฟอร์มไว้ก่อน
+  const fd = document.getElementById('formDock'); if(fd) fd.classList.remove('on');
   deriveFromChecks();
   const { f, d, verification: vf, updatedDevice } = buildPayload();
   const rows = [
