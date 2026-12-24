@@ -294,6 +294,9 @@ function doGet(e) {
   if (e && e.parameter && e.parameter.action === 'getMemberList') {
     return jsonOut({ ok: true, members: getMemberList_() });
   }
+  if (e && e.parameter && e.parameter.action === 'getSurveySummary') {
+    return jsonOut(getSurveySummary_());
+  }
   if (e && e.parameter && e.parameter.action === 'getFieldHistory') {
     return jsonOut(getFieldHistory_(e.parameter.deviceId, parseInt(e.parameter.limit, 10) || 5));
   }
@@ -865,6 +868,77 @@ function getOrCreateInspectorFolder(inspectorName) {
   const it = rootFolder.getFoldersByName(name);
   if (it.hasNext()) return it.next();
   return rootFolder.createFolder(name);
+}
+
+/**
+ * สรุปผลสำรวจทั้งชีตในคำสั่งเดียว — สำหรับหน้า "สรุปความคืบหน้า"
+ *
+ * ของเดิมมีแต่ getFieldHistory_ ที่อ่านทีละเครื่อง ถ้าจะทำหน้าสรุปด้วยวิธีนั้น
+ * ต้องยิงพันกว่าครั้ง จึงรวบให้ฝั่งเซิร์ฟเวอร์นับแล้วส่งกลับแค่ตัวเลข
+ * ผลที่ส่งกลับมีขนาดไม่กี่กิโลไบต์ ไม่ว่าชีตจะยาวแค่ไหน
+ *
+ * คอลัมน์ในชีต FieldVerification:
+ *   0 Timestamp · 1 Feeder · 2 DeviceID · 3 Status · 4 CorrectedRating
+ *   5 CorrectedDesc · 6 Note · 8 Inspector · 11 GpsDistanceMeters · 12 GpsWithinTolerance
+ * ชื่อปัญหาถูกเขียนรวมไว้ในหมายเหตุในรูป "ปัญหา: ก, ข, ค" ตอนผลเป็นไม่ถูกต้อง
+ */
+function getSurveySummary_() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_FIELD_LOG);
+  if (!sheet || sheet.getLastRow() < 2) return { ok: true, records: 0, byInspector: [], byIssue: [], byDay: [] };
+
+  const values = sheet.getDataRange().getValues();
+  const dayKey = function (v) {
+    const d = (v instanceof Date) ? v : new Date(v);
+    return isNaN(d) ? '' : Utilities.formatDate(d, 'GMT+7', 'yyyy-MM-dd');
+  };
+  const people = {}, issues = {}, days = {};
+  let total = 0, mismatch = 0;
+
+  for (let i = 1; i < values.length; i++) {
+    const r = values[i];
+    const dev = String(r[2] || '').trim();
+    if (!dev) continue;
+    total++;
+    const bad = String(r[3] || '').trim() === 'mismatch';
+    if (bad) mismatch++;
+
+    const who = String(r[8] || '').trim() || 'ไม่ระบุชื่อ';
+    if (!people[who]) people[who] = { name: who, total: 0, mismatch: 0, last: '', devices: {} };
+    people[who].total++;
+    if (bad) people[who].mismatch++;
+    people[who].devices[dev] = 1;
+    const dk = dayKey(r[0]);
+    if (dk && dk > people[who].last) people[who].last = dk;
+    if (dk) days[dk] = (days[dk] || 0) + 1;
+
+    if (!bad) continue;
+    // ชื่อปัญหาอยู่ในหมายเหตุหลังคำว่า "ปัญหา:" — แยกด้วยจุลภาค
+    const note = String(r[6] || '');
+    const m = note.match(/ปัญหา:\s*([^\n]+)/);
+    if (m) {
+      m[1].split(',').forEach(function (x) {
+        const label = x.trim();
+        if (label) issues[label] = (issues[label] || 0) + 1;
+      });
+    }
+    // นับจากช่องที่แก้ค่าไว้จริงด้วย เผื่อแถวเก่าที่ยังไม่มีบรรทัด "ปัญหา:"
+    if (String(r[4] || '').trim()) issues['ขนาดไม่ตรง'] = (issues['ขนาดไม่ตรง'] || 0);
+    if (String(r[12] || '').trim() === 'FALSE') {
+      issues['ตำแหน่งในระบบไม่ตรงกับที่ติดตั้งจริง'] = (issues['ตำแหน่งในระบบไม่ตรงกับที่ติดตั้งจริง'] || 0);
+    }
+  }
+
+  const byInspector = Object.keys(people).map(function (k) {
+    const p = people[k];
+    return { name: p.name, total: p.total, devices: Object.keys(p.devices).length, mismatch: p.mismatch, last: p.last };
+  }).sort(function (a, b) { return b.devices - a.devices; });
+
+  const byIssue = Object.keys(issues).map(function (k) { return { label: k, n: issues[k] }; })
+    .sort(function (a, b) { return b.n - a.n; });
+
+  const byDay = Object.keys(days).sort().slice(-30).map(function (k) { return { d: k, n: days[k] }; });
+
+  return { ok: true, records: total, mismatch: mismatch, byInspector: byInspector, byIssue: byIssue, byDay: byDay };
 }
 
 function jsonOut(obj) {

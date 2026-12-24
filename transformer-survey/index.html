@@ -620,6 +620,69 @@
   .txl-vc-cta.txl-vc-cta,
   .txl-end-h.txl-end-h,
   .txc-alt.txc-alt{ font-size:var(--t-micro); }
+  
+  :root{ --sv-ok:#1a8a6c; --sv-bad:#c42a1f; --sv-rest:#ddd7cc; }
+
+  /* ---------- หน้าสรุปความคืบหน้า ---------- */
+  #summaryView{display:none;position:fixed;inset:0;z-index:5500;background:var(--paper);overflow:auto;
+    padding:0 0 calc(24px + env(safe-area-inset-bottom));}
+  #summaryView.on{display:block;}
+  #summaryInner{max-width:1180px;margin:0 auto;padding:16px 16px 0;}
+  .sm-top{display:flex;align-items:center;gap:11px;border-bottom:2px solid var(--pea-purple);
+    padding-bottom:11px;position:sticky;top:0;background:var(--paper);z-index:2;padding-top:12px;}
+  .sm-top h2{font-size:1.2rem;font-weight:700;color:var(--pea-purple-dark);flex:1;min-width:0;}
+  .sm-top .when{font-size:var(--t-micro);color:var(--ink-2);text-align:right;line-height:1.4;}
+  .sm-top button{font-family:inherit;font-size:var(--t-meta);font-weight:700;border:1.5px solid var(--line);
+    background:#fff;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;flex:0 0 auto;}
+  .sm-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px;}
+  @media (min-width:900px){ .sm-grid.two{grid-template-columns:1.45fr 1fr;} .sm-grid.half{grid-template-columns:1fr 1fr;} }
+  .sm-card{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:15px 17px;}
+  .sm-card h3{font-size:var(--t-meta);font-weight:600;color:var(--ink-2);margin-bottom:9px;}
+  .sm-big{font-size:2.6rem;font-weight:700;line-height:1;letter-spacing:-.03em;
+    font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;}
+  .sm-big small{font-size:.95rem;font-weight:600;color:var(--ink-2);letter-spacing:0;font-family:inherit;}
+  .sm-stack{display:flex;height:22px;border-radius:5px;overflow:hidden;margin-top:13px;gap:2px;}
+  .sm-stack i{display:block;height:100%;}
+  .sm-stack i:first-child{border-radius:5px 0 0 5px;} .sm-stack i:last-child{border-radius:0 5px 5px 0;}
+  .sm-keys{display:flex;gap:16px;margin-top:9px;font-size:var(--t-meta);flex-wrap:wrap;}
+  .sm-keys span{display:flex;align-items:center;gap:6px;color:var(--ink-2);}
+  .sm-keys b{color:var(--ink);font-family:"IBM Plex Mono",monospace;}
+  .sm-sw{width:11px;height:11px;border-radius:3px;display:inline-block;flex:0 0 auto;}
+  .sm-note{font-size:var(--t-meta);color:var(--ink-2);line-height:1.65;margin-top:11px;
+    border-top:1px solid #f0ece4;padding-top:10px;}
+  .sm-note b{color:var(--ink);}
+  .sm-alarm{border-color:#e8b5b0;background:#fdf6f5;}
+  .sm-alarm .sm-big{color:var(--sv-bad);}
+  .sm-alarm p{font-size:var(--t-meta);color:#7d2219;margin-top:9px;line-height:1.65;}
+  .sm-bars{display:flex;align-items:flex-end;gap:8px;height:165px;margin-top:4px;padding-top:18px;}
+  .sm-bars .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;}
+  .sm-bars .v{font-size:var(--t-micro);font-weight:700;margin-bottom:5px;
+    font-family:"IBM Plex Mono",monospace;}
+  .sm-bars i{display:block;width:100%;background:var(--pea-purple);border-radius:4px 4px 0 0;}
+  .sm-bars .d{font-size:var(--t-micro);color:var(--ink-2);margin-top:7px;white-space:nowrap;}
+  .sm-bars .d em{font-style:normal;}
+  @media (max-width:560px){
+    .sm-top h2{font-size:1.04rem;}
+    .sm-top .when{font-size:.74rem;}
+    #summaryInner{padding:0 11px 0;}
+    .sm-card{padding:13px 13px;}
+    .sm-big{font-size:2.2rem;}
+    .sm-bars .d em{display:none;}        /* เหลือแค่วันที่ เดือนอยู่ใต้กราฟแทน */
+  }
+  .sm-bars .col.today i{background:var(--sv-ok);}
+  .sm-bars .col.today .d,.sm-bars .col.today .v{color:var(--sv-ok);font-weight:700;}
+  .sm-tb{width:100%;border-collapse:collapse;font-size:var(--t-meta);}
+  .sm-tb th{text-align:right;font-size:var(--t-micro);font-weight:600;color:var(--ink-2);
+    padding:5px 6px;border-bottom:1.5px solid var(--line);}
+  .sm-tb th:first-child,.sm-tb td:first-child{text-align:left;}
+  .sm-tb td{padding:7px 6px;border-bottom:1px solid #f2efe8;vertical-align:middle;}
+  .sm-tb td.fd{font-family:"IBM Plex Mono",monospace;font-weight:700;color:var(--pea-purple-dark);}
+  .sm-tb .num{font-family:"IBM Plex Mono",monospace;text-align:right;}
+  .sm-mini{display:flex;height:11px;border-radius:3px;overflow:hidden;gap:2px;min-width:110px;}
+  .sm-mini i{display:block;height:100%;}
+  .sm-tb tr.focus td{background:#fdf6f5;}
+  .sm-tb .low{color:var(--sv-bad);font-weight:700;}
+  .sm-wait{font-size:var(--t-meta);color:var(--ink-2);line-height:1.7;padding:6px 0;}
   </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap">
@@ -653,6 +716,7 @@
       <button class="chip" data-filter="unverified">ยังไม่ตรวจ<span class="n"></span></button>
       <button class="chip" data-filter="verified">ถูกต้อง<span class="n"></span></button>
       <button class="chip" data-filter="mismatch">ไม่ถูกต้อง<span class="n"></span></button>
+      <button class="chip" id="summaryChip" type="button">📊 สรุปความคืบหน้า</button>
       <button class="chip" id="moreFilterChip" type="button">ตัวกรองอื่น</button>
       <button class="chip extra" data-filter="nogps">ไม่มีพิกัด<span class="n"></span></button>
       <button class="chip extra" data-filter="parentest">ต้นทางยังไม่ยืนยัน<span class="n"></span></button>
@@ -673,6 +737,7 @@
   </div>
 
   <main id="listBody"></main>
+  <div id="summaryView"><div id="summaryInner"></div></div>
   <div id="nearDock">
     <div class="nd-meta"><span class="nd-id"></span><span class="nd-sub"></span></div>
     <button type="button" id="nearGoBtn">เริ่มสำรวจ</button>
@@ -1336,6 +1401,202 @@ function renderNearDock(){
   const b = document.getElementById('nearGoBtn');
   if(b) b.addEventListener('click', ()=>{
     if(nearDockTarget) openDetail(nearDockTarget.f.id, nearDockTarget.d.id);
+  });
+})();
+
+/* ===================================================================
+   หน้าสรุปความคืบหน้างานสำรวจ
+   ตัวเลขความคืบหน้า รายวงจร และรายวัน คำนวณจากข้อมูลที่แอปมีอยู่แล้ว
+   จึงขึ้นทันทีไม่ต้องรอเน็ต ส่วนผลงานรายคนกับชนิดปัญหาต้องนับจากชีต
+   ผลสำรวจทั้งแผ่น จึงเรียก getSurveySummary แล้วค่อยเติมเข้ามา
+   =================================================================== */
+const SV_OK = '#1a8a6c', SV_BAD = '#c42a1f', SV_REST = '#ddd7cc';
+let summaryExtra = null;
+
+function svTx(){
+  const out = [];
+  DATA.feeders.forEach(f => f.devices.forEach(d => {
+    if(d.type === 'TRANSFORMER') out.push({ f: f.id, v: d.verified });
+  }));
+  return out;
+}
+function svStats(){
+  const tx = svTx();
+  const byF = {}, byDay = {};
+  let ok = 0, bad = 0;
+  tx.forEach(({ f, v })=>{
+    byF[f] = byF[f] || { all:0, ok:0, bad:0 };
+    byF[f].all++;
+    const st = v && v.status;
+    if(!st) return;
+    if(st === 'mismatch'){ byF[f].bad++; bad++; } else { byF[f].ok++; ok++; }
+    const dt = new Date(v.date);
+    if(!isNaN(dt)){
+      const k = dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0') + '-' + String(dt.getDate()).padStart(2,'0');
+      byDay[k] = (byDay[k] || 0) + 1;
+    }
+  });
+  return { total: tx.length, ok, bad, done: ok + bad, byF, byDay };
+}
+/* เจ็ดวันล่าสุดแบบนับวันที่ไม่มีงานด้วย ไม่งั้นกราฟจะโกหกว่าทำได้ทุกวัน */
+function svLastDays(byDay, n){
+  const out = [];
+  const today = new Date(); today.setHours(0,0,0,0);
+  for(let i = n - 1; i >= 0; i--){
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const k = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    out.push({ k, n: byDay[k] || 0, label: d.getDate() + ' ' + ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][d.getMonth()], today: i === 0 });
+  }
+  return out;
+}
+function svPct(a, b){ return b ? (a / b * 100) : 0; }
+function svFmtPct(a, b){ const p = svPct(a,b); return (p > 0 && p < 1 ? p.toFixed(1) : Math.round(p)) + '%'; }
+
+function renderSummary(){
+  const box = document.getElementById('summaryInner');
+  if(!box) return;
+  const st = svStats();
+  const days = svLastDays(st.byDay, 7);
+  const maxDay = Math.max(1, ...days.map(d => d.n));
+  const recent = days.reduce((a,d)=>a+d.n, 0);
+  const perDay = recent / 7;
+  const left = st.total - st.done;
+  let eta = 'ยังประเมินไม่ได้ — เจ็ดวันล่าสุดยังไม่มีผลสำรวจ';
+  if(perDay > 0){
+    const d = new Date(); d.setDate(d.getDate() + Math.ceil(left / perDay));
+    eta = `ถ้ารักษาจังหวะนี้ไว้จะครบราว <b>${['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][d.getMonth()]} ${d.getFullYear()+543}</b>`;
+  }
+  const feeders = Object.entries(st.byF).map(([id,v])=>({ id, ...v, done: v.ok + v.bad }))
+    .sort((a,b)=> svPct(b.done,b.all) - svPct(a.done,a.all));
+  const worst = feeders[feeders.length - 1];
+
+  box.innerHTML = `
+  <div class="sm-top">
+    <h2>สรุปความคืบหน้างานสำรวจหม้อแปลง</h2>
+    <span class="when">กฟส.อ่าวลึก<br>ข้อมูล ณ ${new Date().toLocaleString('th-TH',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</span>
+    <button type="button" id="smClose">ปิด</button>
+  </div>
+
+  <div class="sm-grid two">
+    <div class="sm-card">
+      <h3>สำรวจไปแล้วทั้งหมด</h3>
+      <div class="sm-big">${st.done.toLocaleString()} <small>จาก ${st.total.toLocaleString()} เครื่อง · ${svFmtPct(st.done, st.total)}</small></div>
+      <div class="sm-stack">
+        <i style="width:${svPct(st.ok,st.total)}%;background:${SV_OK}"></i>
+        <i style="width:${svPct(st.bad,st.total)}%;background:${SV_BAD}"></i>
+        <i style="flex:1;background:${SV_REST}"></i>
+      </div>
+      <div class="sm-keys">
+        <span><i class="sm-sw" style="background:${SV_OK}"></i>✓ ถูกต้อง <b>${st.ok.toLocaleString()}</b></span>
+        <span><i class="sm-sw" style="background:${SV_BAD}"></i>✕ ไม่ถูกต้อง <b>${st.bad.toLocaleString()}</b></span>
+        <span><i class="sm-sw" style="background:${SV_REST}"></i>ยังไม่ตรวจ <b>${left.toLocaleString()}</b></span>
+      </div>
+      <div class="sm-note">เหลืออีก <b>${left.toLocaleString()} เครื่อง</b> · เจ็ดวันล่าสุดทำได้เฉลี่ยวันละ
+        <b>${perDay.toFixed(1)} เครื่อง</b> ${eta}</div>
+    </div>
+    <div class="sm-card sm-alarm">
+      <h3>ข้อมูลในระบบที่พบว่าไม่ตรงกับหน้างาน</h3>
+      <div class="sm-big">${st.done ? Math.round(svPct(st.bad, st.done)) : 0}<small style="color:#7d2219">% ของที่ตรวจแล้ว</small></div>
+      <p>ตรวจไป ${st.done.toLocaleString()} เครื่อง พบข้อมูลผิด ${st.bad.toLocaleString()} เครื่อง<br>
+        นี่คือตัวเลขที่ตอบว่างานสำรวจคุ้มค่าทำไม</p>
+    </div>
+  </div>
+
+  <div class="sm-grid half">
+    <div class="sm-card">
+      <h3>จำนวนเครื่องที่สำรวจได้ในแต่ละวัน</h3>
+      <div class="sm-bars">
+        ${days.map(d=>`<div class="col${d.today?' today':''}">
+          <span class="v" ${d.n?'':'style="color:#9a94a8"'}>${d.n}</span>
+          <i style="height:${d.n ? Math.max(2, d.n/maxDay*100) : 1}%${d.n?'':';background:'+SV_REST}"></i>
+          <span class="d">${d.label.split(' ')[0]}<em> ${d.label.split(' ')[1]}</em></span></div>`).join('')}
+      </div>
+      <div class="sm-note">${days[0].label} – ${days[6].label} · รวม <b>${recent.toLocaleString()} เครื่อง</b>${
+        days[6].n ? ` · วันนี้ทำได้ <b>${days[6].n} เครื่อง</b>` : ' · วันนี้ยังไม่มีผลสำรวจเข้ามา'}</div>
+    </div>
+    <div class="sm-card">
+      <h3>ความคืบหน้าแยกตามวงจร</h3>
+      <table class="sm-tb">
+        <tr><th>วงจร</th><th>ตรวจแล้ว</th><th>ทั้งหมด</th><th style="text-align:left;padding-left:12px">สัดส่วน</th><th>คืบหน้า</th></tr>
+        ${feeders.map(f=>`<tr${f===worst?' class="focus"':''}>
+          <td class="fd">${escapeHtml(f.id)}</td><td class="num">${f.done}</td><td class="num">${f.all}</td>
+          <td style="padding-left:12px"><span class="sm-mini">
+            <i style="width:${svPct(f.ok,f.all)}%;background:${SV_OK}"></i>
+            <i style="width:${svPct(f.bad,f.all)}%;background:${SV_BAD}"></i>
+            <i style="flex:1;background:${SV_REST}"></i></span></td>
+          <td class="num${svPct(f.done,f.all)<2?' low':''}">${svFmtPct(f.done,f.all)}</td></tr>`).join('')}
+      </table>
+      <div class="sm-note"><b>${escapeHtml(worst.id)} คือวงจรที่คืบหน้าน้อยที่สุด</b> มี ${worst.all} เครื่อง
+        ตรวจไป ${worst.done} — คิดเป็น ${Math.round(svPct(worst.all - worst.done, left))}% ของงานที่เหลือทั้งหมด</div>
+    </div>
+  </div>
+
+  <div class="sm-grid half" id="smExtra">
+    <div class="sm-card"><h3>ผลงานรายคน</h3><div class="sm-wait">กำลังอ่านชีตผลสำรวจ ...</div></div>
+    <div class="sm-card"><h3>พบอะไรผิดบ้าง</h3><div class="sm-wait">กำลังอ่านชีตผลสำรวจ ...</div></div>
+  </div>`;
+  document.getElementById('smClose').addEventListener('click', closeSummary);
+  renderSummaryExtra();
+}
+/* สองกล่องล่าง — ต้องนับจากชีตผลสำรวจทั้งแผ่น */
+async function renderSummaryExtra(){
+  const wrap = document.getElementById('smExtra');
+  if(!wrap) return;
+  let sum = summaryExtra;
+  if(!sum){
+    try{
+      const url = GAS_URL + (GAS_URL.includes('?') ? '&' : '?') + 'action=getSurveySummary';
+      const res = await fetch(url, { cache:'no-store' });
+      sum = await res.json();
+      if(sum && sum.ok) summaryExtra = sum;
+    }catch(e){ sum = null; }
+  }
+  if(!document.getElementById('smExtra')) return;
+  if(!sum || !sum.ok){
+    wrap.innerHTML = `<div class="sm-card"><h3>ผลงานรายคน</h3>
+        <div class="sm-wait">อ่านชีตผลสำรวจไม่ได้ — ถ้าเพิ่งอัปเดต Code.gs ให้กด Deploy ใหม่อีกครั้ง
+        ส่วนอื่นของหน้านี้ยังใช้ได้ตามปกติ เพราะคำนวณจากข้อมูลที่แอปโหลดมาแล้ว</div></div>
+      <div class="sm-card"><h3>พบอะไรผิดบ้าง</h3><div class="sm-wait">ต้องใช้ข้อมูลชุดเดียวกัน</div></div>`;
+    return;
+  }
+  const ppl = (sum.byInspector || []).slice(0, 8);
+  const maxP = Math.max(1, ...ppl.map(p=>p.devices));
+  const iss = (sum.byIssue || []).filter(x=>x.n > 0).slice(0, 8);
+  const maxI = Math.max(1, ...iss.map(x=>x.n));
+  wrap.innerHTML = `
+    <div class="sm-card">
+      <h3>ผลงานรายคน · ${(sum.byInspector||[]).length} คน จากผลสำรวจ ${(sum.records||0).toLocaleString()} ครั้ง</h3>
+      ${ppl.length ? `<table class="sm-tb">
+        <tr><th>ผู้สำรวจ</th><th>เครื่อง</th><th>พบผิด</th><th style="text-align:left;padding-left:12px"></th><th>ล่าสุด</th></tr>
+        ${ppl.map(p=>`<tr><td>${escapeHtml(p.name)}</td><td class="num">${p.devices}</td>
+          <td class="num">${p.mismatch}</td>
+          <td style="padding-left:12px"><span class="sm-mini" style="min-width:70px">
+            <i style="width:${p.devices/maxP*100}%;background:${SV_OK}"></i><i style="flex:1;background:${SV_REST}"></i></span></td>
+          <td class="num" style="font-size:var(--t-micro)">${escapeHtml(String(p.last||'-').slice(5))}</td></tr>`).join('')}
+      </table>` : '<div class="sm-wait">ยังไม่มีผลสำรวจในชีต</div>'}
+    </div>
+    <div class="sm-card">
+      <h3>พบอะไรผิดบ้าง · จากผลที่ไม่ถูกต้อง ${(sum.mismatch||0).toLocaleString()} ครั้ง</h3>
+      ${iss.length ? `<table class="sm-tb">
+        ${iss.map(x=>`<tr><td>${escapeHtml(x.label)}</td><td class="num">${x.n}</td>
+          <td style="padding-left:12px;width:38%"><span class="sm-mini" style="min-width:60px">
+            <i style="width:${x.n/maxI*100}%;background:${SV_BAD}"></i><i style="flex:1;background:${SV_REST}"></i></span></td></tr>`).join('')}
+      </table>
+      <div class="sm-note">เอาไปวางแผนแก้ต้นเหตุได้ ไม่ใช่ไล่แก้ทีละเครื่อง</div>`
+      : '<div class="sm-wait">ยังไม่มีรายการที่ระบุชนิดปัญหาไว้</div>'}
+    </div>`;
+}
+function openSummary(){
+  if(!DATA || !DATA.feeders || !DATA.feeders.length){ showToast('ยังโหลดข้อมูลหม้อแปลงไม่เสร็จ', 'warn'); return; }
+  document.getElementById('summaryView').classList.add('on');
+  renderSummary();
+}
+function closeSummary(){ document.getElementById('summaryView').classList.remove('on'); }
+(function bindSummary(){
+  const c = document.getElementById('summaryChip');
+  if(c) c.addEventListener('click', openSummary);
+  document.addEventListener('keydown', e=>{
+    if(e.key === 'Escape' && document.getElementById('summaryView').classList.contains('on')) closeSummary();
   });
 })();
 
