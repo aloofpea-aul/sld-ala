@@ -916,15 +916,18 @@ function getSurveySummary_() {
     const note = String(r[6] || '');
     const m = note.match(/ปัญหา:\s*([^\n]+)/);
     if (m) {
-      m[1].split(',').forEach(function (x) {
-        const label = x.trim();
+      // หมายเหตุมีรูป "ปัญหา: ก, ข | รายละเอียด | GPS ±4ม.]" — เอาเฉพาะช่วงก่อนขีดแรก
+      m[1].split('|')[0].split(',').forEach(function (x) {
+        const label = x.trim().replace(/[\]\[]+$/, '').trim();
         if (label) issues[label] = (issues[label] || 0) + 1;
       });
+      continue;
     }
-    // นับจากช่องที่แก้ค่าไว้จริงด้วย เผื่อแถวเก่าที่ยังไม่มีบรรทัด "ปัญหา:"
-    if (String(r[4] || '').trim()) issues['ขนาดไม่ตรง'] = (issues['ขนาดไม่ตรง'] || 0);
-    if (String(r[12] || '').trim() === 'FALSE') {
-      issues['ตำแหน่งในระบบไม่ตรงกับที่ติดตั้งจริง'] = (issues['ตำแหน่งในระบบไม่ตรงกับที่ติดตั้งจริง'] || 0);
+    // แถวเก่าที่ยังไม่มีบรรทัด "ปัญหา:" — เดาชนิดปัญหาจากช่องที่แก้ค่าไว้จริง
+    if (String(r[4] || '').trim()) issues['ขนาดไม่ตรง'] = (issues['ขนาดไม่ตรง'] || 0) + 1;
+    if (String(r[5] || '').trim()) issues['ชื่อ / จุดติดตั้งไม่ตรง'] = (issues['ชื่อ / จุดติดตั้งไม่ตรง'] || 0) + 1;
+    if (String(r[12] || '').trim().toUpperCase() === 'FALSE') {
+      issues['ตำแหน่งในระบบไม่ตรงกับที่ติดตั้งจริง'] = (issues['ตำแหน่งในระบบไม่ตรงกับที่ติดตั้งจริง'] || 0) + 1;
     }
   }
 
